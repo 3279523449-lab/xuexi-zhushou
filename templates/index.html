@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="description" content="学习助手：随时提问、连续追问，把不懂的知识问到懂为止。">
+    <meta name="theme-color" content="#173a32">
+    <title>学习助手 · 把不懂的问到懂</title>
+    <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar" aria-label="学习记录">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M16 10.4c-2.4-1.8-5.7-2.5-9.3-2.1v14c3.6-.4 6.9.3 9.3 2.1 2.4-1.8 5.7-2.5 9.3-2.1v-14c-3.6-.4-6.9.3-9.3 2.1Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M16 10.4v14M20 12.6c1.2-.3 2.5-.4 3.8-.3M20 16.2c1.2-.3 2.5-.4 3.8-.3M8.2 12.3c1.3-.1 2.6 0 3.8.3M8.2 15.9c1.3-.1 2.6 0 3.8.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <div class="brand-copy">
+            <strong>学习助手</strong>
+            <span>Learning Companion</span>
+          </div>
+          <button class="sidebar-close" id="sidebarClose" type="button" aria-label="关闭侧边栏">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+
+        <button class="new-chat-btn" id="newChatBtn" type="button">
+          <span class="new-chat-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </span>
+          <span>开启新对话</span>
+          <span class="new-chat-spark" aria-hidden="true">✦</span>
+        </button>
+
+        <div class="history-heading">
+          <span>最近学习</span>
+          <span class="history-count" id="historyCount">0</span>
+        </div>
+        <nav class="history-list" id="historyList" aria-label="历史对话"></nav>
+
+        <div class="sidebar-footer">
+          <div class="sidebar-quote">
+            <span class="quote-mark" aria-hidden="true">“</span>
+            <p>不懂就问，<br>是学习的开始。</p>
+            <span class="quote-doodle" aria-hidden="true">
+              <svg viewBox="0 0 54 28" fill="none"><path d="M2 18c12-15 22 7 32-3 5-5 10-4 18-9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="m46 3 6 3-4 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </div>
+          <div class="local-note">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" stroke="currentColor" stroke-width="1.7"/></svg>
+            <span>对话记录仅保存在本机浏览器</span>
+          </div>
+        </div>
+      </aside>
+
+      <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="关闭侧边栏" tabindex="-1"></button>
+
+      <main class="main">
+        <header class="topbar">
+          <button class="menu-btn" id="menuBtn" type="button" aria-label="打开学习记录" aria-controls="sidebar" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h11M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+          <div class="topbar-copy">
+            <span class="topbar-title" id="topbarTitle">新对话</span>
+            <span class="topbar-sub">你的 AI 学习搭子</span>
+          </div>
+          <div class="service-pill" id="servicePill" data-state="checking" role="status" title="正在检查服务状态">
+            <span class="service-dot" aria-hidden="true"></span>
+            <span id="serviceText">正在连接</span>
+          </div>
+        </header>
+
+        <div class="chat-scroll" id="chatScroll">
+          <div class="stage">
+            <section class="welcome" id="welcome" aria-labelledby="welcomeTitle">
+              <div class="welcome-art" aria-hidden="true">
+                <svg viewBox="0 0 190 190" fill="none">
+                  <circle cx="98" cy="94" r="72" fill="#F3C56F"/>
+                  <circle cx="98" cy="94" r="82" stroke="#173A32" stroke-width="1.5" stroke-dasharray="3 9" stroke-linecap="round" opacity=".36"/>
+                  <path d="M98 119c-13-10-31-14-52-11V56c21-3 39 1 52 11 13-10 31-14 52-11v52c-21-3-39 1-52 11Z" fill="#FFFAF0" stroke="#173A32" stroke-width="3" stroke-linejoin="round"/>
+                  <path d="M98 67v52" stroke="#173A32" stroke-width="3" stroke-linecap="round"/>
+                  <path d="M59 72c9 0 18 2 26 6M59 85c9 0 18 2 26 6M59 98c6 0 12 1 18 3M137 72c-9 0-18 2-26 6M137 85c-9 0-18 2-26 6" stroke="#173A32" stroke-width="2.4" stroke-linecap="round" opacity=".62"/>
+                  <path d="m145 39 4.8 10.4L161 51l-8 7.5 2 11-10-5.5-10 5.5 2-11-8-7.5 11.2-1.6L145 39Z" fill="#D46B42" stroke="#173A32" stroke-width="2.2" stroke-linejoin="round"/>
+                  <path d="m44 123 3 6 6 3-6 3-3 6-3-6-6-3 6-3 3-6Z" fill="#FFFAF0" stroke="#173A32" stroke-width="2"/>
+                  <circle cx="42" cy="54" r="5" fill="#173A32"/>
+                  <circle cx="159" cy="130" r="7" fill="#FFFAF0" stroke="#173A32" stroke-width="2.2"/>
+                </svg>
+              </div>
+
+              <p class="eyebrow"><span></span>你的专属学习搭子</p>
+              <h1 id="welcomeTitle">把不懂的，<br><span class="marker">问到懂为止。</span></h1>
+              <p class="welcome-lead">无论是绕人的概念、难啃的题目，<br class="lead-break-mobile">还是毫无头绪的复习计划，<br>都可以从一句话开始。</p>
+
+              <div class="prompt-grid" aria-label="试试这些问题">
+                <button class="prompt-card prompt-featured" type="button" data-prompt="用生活里的例子讲清楚：复利到底是什么？">
+                  <span class="prompt-top"><span class="prompt-index">01</span><span class="prompt-tag">概念拆解</span></span>
+                  <span class="prompt-text">用生活里的例子讲清楚：<strong>复利到底是什么？</strong></span>
+                  <span class="prompt-arrow" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                </button>
+                <button class="prompt-card" type="button" data-prompt="帮我制定一份 7 天期末复习计划，并拆成每天可完成的小目标。">
+                  <span class="prompt-top"><span class="prompt-index">02</span><span class="prompt-tag tag-plan">学习规划</span></span>
+                  <span class="prompt-text">帮我制定一份 <strong>7 天期末复习计划</strong></span>
+                  <span class="prompt-arrow" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                </button>
+                <button class="prompt-card" type="button" data-prompt="出 3 道初中物理浮力选择题，先不要公布答案。">
+                  <span class="prompt-top"><span class="prompt-index">03</span><span class="prompt-tag tag-quiz">实战练习</span></span>
+                  <span class="prompt-text">出 3 道浮力题，<strong>先别告诉我答案</strong></span>
+                  <span class="prompt-arrow" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                </button>
+                <button class="prompt-card" type="button" data-prompt="教我用思维导图梳理一整章知识点，并给我一个清晰的示例。">
+                  <span class="prompt-top"><span class="prompt-index">04</span><span class="prompt-tag tag-map">知识梳理</span></span>
+                  <span class="prompt-text">怎么用<strong>思维导图</strong>梳理一整章？</span>
+                  <span class="prompt-arrow" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                </button>
+              </div>
+
+              <p class="welcome-foot">
+                <span aria-hidden="true">✦</span>
+                也可以直接输入你的问题，从任意一个卡点开始
+              </p>
+            </section>
+
+            <section class="conversation" id="conversation" aria-label="对话内容" aria-live="polite" hidden></section>
+          </div>
+        </div>
+
+        <div class="composer-zone">
+          <div class="composer-inner">
+            <form class="composer" id="composerForm" autocomplete="off">
+              <label class="sr-only" for="messageInput">输入你的问题</label>
+              <textarea id="messageInput" name="message" rows="1" maxlength="4000" placeholder="把卡住你的问题，交给我…" enterkeyhint="send"></textarea>
+              <div class="composer-toolbar">
+                <div class="composer-hint">
+                  <span class="hint-spark" aria-hidden="true">✦</span>
+                  <span class="hint-desktop"><kbd>Enter</kbd> 发送 · <kbd>Shift</kbd> + <kbd>Enter</kbd> 换行</span>
+                  <span class="hint-mobile">支持连续追问</span>
+                </div>
+                <div class="composer-actions">
+                  <span class="char-count" id="charCount" aria-hidden="true"></span>
+                  <button class="send-btn" id="sendBtn" type="submit" aria-label="发送消息" disabled>
+                    <svg class="icon-send" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <svg class="icon-stop" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>
+                  </button>
+                </div>
+              </div>
+            </form>
+            <p class="disclaimer">学习助手也可能会出错，重要内容请多方核对。</p>
+          </div>
+        </div>
+      </main>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+  </body>
+</html>

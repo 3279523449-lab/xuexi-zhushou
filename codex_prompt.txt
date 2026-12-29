@@ -1,0 +1,36 @@
+请直接使用 Codex 开发并交付一个「学习助手」网页应用。本实验按用户要求不使用 JoyCode，由 Codex 完成前端、Flask 后端、配置、测试、部署文件与实验材料。
+
+【一句话定位】
+这是一个面向中小学生和大学生的 AI 学习搭子网页：学习者通过自然、连续的对话，把没弄懂的概念问到懂、把难题拆开、制定复习计划，并在同一段对话里继续追问。
+
+【功能清单】
+一、前端
+1）做一个完整的中文聊天界面：欢迎语、4 张可直接发送的预设问题卡、多行输入框、发送按钮、消息列表、侧栏历史记录。
+2）点击预设问题卡要直接发送；Enter 发送、Shift+Enter 换行；等待时显示“思考中”的三点动画，生成时逐字显示并带光标，支持随时停止。
+3）支持连续追问；回答支持 Markdown 的标题、加粗、列表、引用、表格、行内代码与代码块，并提供复制回答、复制代码按钮；所有模型输出按不可信文本处理，禁止原始 HTML 和 javascript: 链接执行。
+4）同一浏览器保存最近 30 段对话及各自的 session_id，支持新建、切换、刷新恢复、删除；移动端用抽屉式侧栏，输入框固定在底部，390px 宽度不横向溢出。
+5）显示后端服务状态；未配置、鉴权失败、限流、断网、超时、空回答、上游中断等情况都显示中文友好提示和可重试按钮，不显示堆栈或技术对象。
+
+二、后端
+6）用 Flask 提供 GET /、GET /api/health、POST /api/chat。浏览器只访问本项目的 /api/chat；请求 JSON 为 {"message": "...", "session_id": "可选"}。
+7）蓝图类型从环境变量 DASHSCOPE_API_KEY 读取 API Key，从 BAILIAN_APP_ID 读取应用 ID（默认 9755beddfa9242bfae886289f43bcf2b），两者只在后端使用；任何接口、日志、响应和前端文件都不得返回或包含完整密钥、Authorization 请求头或上游地址配置。
+8）后端向百炼发起流式请求，解析上游 SSE，把增量文本统一转换为本站的 meta / delta / done / error 事件；支持没有 SSE 的 JSON 回退；收到上游 session_id 后返回给前端，同一对话下一轮随 input.session_id 传给百炼，过期时清理旧上下文并允许重试。
+9）校验 JSON、消息非空、4000 字上限、请求体 16 KB 上限和 session_id 格式；按访客做进程内滑动窗口限流；将上游 401/403、402、429、400、5xx、超时、断流、空内容映射为安全的中文错误；在服务端日志中只记录错误码和请求 ID。
+10）设置 CSP、X-Content-Type-Options、X-Frame-Options、Referrer-Policy、Permissions-Policy 等安全响应头，关闭代理响应的缓存与缓冲。
+
+【技术栈】
+前端为原生 HTML/CSS/JavaScript，无前端构建工具、无外部 CDN、无第三方字体或图片依赖；后端为 Python 3.11 + Flask 3.1，使用 requests 做上游流式转发；本地可直接 python app.py，生产使用 Gunicorn gthread，另附 Render Blueprint、Procfile 与 Dockerfile。
+
+【集成对象】
+调用阿里云百炼新版智能体应用 API（中国北京地域）：
+- 方法：POST
+- 地址：https://dashscope.aliyuncs.com/api/v1/apps/{app_id}/completion
+- 请求头：Authorization: Bearer <DASHSCOPE_API_KEY>；Content-Type: application/json；Accept: text/event-stream；X-DashScope-SSE: enable
+- 请求体：{"input":{"prompt":"用户问题","session_id":"上一轮返回值，可选"},"parameters":{"incremental_output":true},"debug":{}}
+- 响应：解析 SSE data 中的 output.text、output.session_id、output.finish_reason 与 usage；兼容非流式 output.text。
+
+【交付与验收】
+1）项目目录和部署路径只用英文；提供 .env.example（只含占位符）与已忽略的 .env（本机配置，不能提交）；保证 /api/health、前端静态文件中看不到 app_id、sk-、DASHSCOPE、BAILIAN、api_key、app_id、Authorization。
+2）提供 README，说明配置、本地启动、真实百炼联调、Render/Docker 部署、API 协议与安全边界。
+3）提供后端 pytest 测试与浏览器端到端测试，覆盖流式与 JSON 回退、多轮 session_id、预设问题、停止生成、错误、限流、密钥隔离、Markdown XSS、桌面和手机响应式。
+4）真实密钥只能由用户在部署平台或本机 .env 中填写；不得把模拟上游结果写成真实百炼联调结果，也不得代替同学编造试用反馈。
