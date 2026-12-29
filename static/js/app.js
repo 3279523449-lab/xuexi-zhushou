@@ -220,14 +220,63 @@
     return String(value).replace(/[&<>"']/g, (character) => ESCAPES[character]);
   }
 
+  function renderTex(expression, displayMode) {
+    if (!window.katex || typeof window.katex.renderToString !== "function") return null;
+    try {
+      return window.katex.renderToString(expression.trim(), {
+        displayMode: Boolean(displayMode),
+        throwOnError: false,
+        strict: "ignore",
+        trust: false,
+        output: "html",
+        errorColor: "#a34f31",
+      });
+    } catch {
+      return null;
+    }
+  }
+
+  function looksLikeInlineMath(expression) {
+    const value = expression.trim();
+    if (!value || value.length > 500 || /[\n\r]/.test(value)) return false;
+    // Require a clear mathematical signal for single-dollar delimiters so
+    // ordinary currency such as "$10 ... $20" is not mistaken for a formula.
+    return /\\[A-Za-z]+|[\^_{}=<>]|\\[,;!]/.test(value);
+  }
+
   function renderInline(raw) {
-    let text = escapeHtml(raw);
-    const inlineCode = [];
-    text = text.replace(/`([^`\n]+)`/g, (_, code) => {
-      const token = `\uE000I${inlineCode.length}\uE001`;
-      inlineCode.push(`<code>${code}</code>`);
+    const protectedHtml = [];
+    const protect = (html) => {
+      const token = `\uE000H${protectedHtml.length}\uE001`;
+      protectedHtml.push(html);
       return token;
+    };
+
+    let working = String(raw);
+    // Inline code is protected before math so `$...$` inside code stays literal.
+    working = working.replace(/`([^`\n]+)`/g, (_, code) => protect(`<code>${escapeHtml(code)}</code>`));
+
+    // Display math delimiters accepted by common Chinese LLM outputs.
+    working = working.replace(/\$\$([^$\n]+?)\$\$/g, (original, expression) => {
+      const html = renderTex(expression, true);
+      return html ? protect(html) : original;
     });
+    working = working.replace(/\\\[([^\n]+?)\\\]/g, (original, expression) => {
+      const html = renderTex(expression, true);
+      return html ? protect(html) : original;
+    });
+    working = working.replace(/\\\(([^\n]+?)\\\)/g, (original, expression) => {
+      const html = renderTex(expression, false);
+      return html ? protect(html) : original;
+    });
+    // Single-dollar inline math is enabled only when a math operator/command is present.
+    working = working.replace(/(^|[^\\$])\$([^$\n]+?)\$(?!\$)/g, (original, prefix, expression) => {
+      if (!looksLikeInlineMath(expression)) return original;
+      const html = renderTex(expression, false);
+      return html ? prefix + protect(html) : original;
+    });
+
+    let text = escapeHtml(working);
     text = text.replace(
       /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
       '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>',
@@ -235,7 +284,7 @@
     text = text.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
     text = text.replace(/~~([^~\n]+)~~/g, "<del>$1</del>");
     text = text.replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
-    text = text.replace(/\uE000I(\d+)\uE001/g, (_, index) => inlineCode[Number(index)] || "");
+    text = text.replace(/\uE000H(\d+)\uE001/g, (_, index) => protectedHtml[Number(index)] || "");
     return text;
   }
 

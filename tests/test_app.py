@@ -123,7 +123,11 @@ def test_index_is_served_with_security_headers(client):
     assert "把不懂的" in page
     assert 'id="composerForm"' in page
     assert 'id="conversation"' in page
+    assert "vendor/katex/katex.min.css" in page
+    assert "vendor/katex/katex.min.js" in page
+    assert "cdn.jsdelivr.net" not in page
     assert "script-src 'self'" in response.headers["Content-Security-Policy"]
+    assert "style-src 'self' 'unsafe-inline'" in response.headers["Content-Security-Policy"]
     assert response.headers["X-Content-Type-Options"] == "nosniff"
     assert response.headers["X-Frame-Options"] == "DENY"
     assert response.headers["Referrer-Policy"] == "no-referrer"

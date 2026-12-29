@@ -1,0 +1,11 @@
+{
+  "url": "https://xuexi-zhushou.onrender.com",
+  "http_status": 200,
+  "cold_or_full_load_seconds": 0.78,
+  "click_to_done_seconds": 42.34,
+  "send_button_label_after_done": "发送消息",
+  "answer_chars": 1610,
+  "answer_preview": "一句话先说清楚 复利 = 把上期赚到的利息也变成新的本金，让它继续生利息。 通俗讲：不只是\"钱生钱\"，而是\"钱生出来的钱，再生钱\"。 一、教材里最原始的例子：借给同学100美元 《货币金融学》（米什金）第4章用一笔贷款讲清了这件事，年利率 10%： 时点 计算过程 你手上有多少 今天 本金 100 第1年末 100 × (1+0.10) 110 第2年末 110 × (1+0.10) = 100 × (1+0.10)² 121 第3年末",
+  "errors": [],
+  "note": "真实公网 Render 地址经真实 Edge 浏览器与真实百炼返回；桌面 1440×900。"
+}

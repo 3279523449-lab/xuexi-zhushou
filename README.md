@@ -9,7 +9,7 @@
 ## 已实现
 
 - 欢迎页、4 张可直接发送的引导问题卡、多轮输入、中文思考状态与逐字流式输出。
-- 安全 Markdown：标题、列表、引用、表格、行内代码、代码块；原始 HTML 只作文本显示，`javascript:` 链接不会变成可点击链接。
+- 安全 Markdown：标题、列表、引用、表格、行内代码、代码块，以及本地 KaTeX 行内/行间公式（如 `$$100 \times (1+i)^n$$`）；普通货币写法不会被误判为公式。原始 HTML 只作文本显示，`javascript:` 链接不会变成可点击链接。
 - 停止生成、复制回答、复制代码、失败重试、明确的中文错误提示与请求 ID。
 - 本机保存最近 30 段对话；支持新建、切换、刷新恢复、删除；每段对话分别保存上游 `session_id`。
 - 手机端抽屉侧栏、贴底输入框、16px 输入字号、无横向溢出；支持键盘与减少动画偏好。
@@ -17,7 +17,7 @@
 - 单元/接口测试 27 项；真实 Edge 无头浏览器端到端检查 16 组（桌面 + 移动端）。
 - 已通过真实阿里云百炼应用完成 8 个浏览器场景：预设问题、同一会话追问、长问题、能力边界拒答、停止后保留片段并恢复追问；结果见 `docs/real/real-integration-results.json`。
 
-> 本机真实百炼联调已通过，真实凭证只存在于被忽略的 `.env`，不会进入交付包。`docs/preview-*.png` 是便于反复回归的本地兼容模拟上游截图；`docs/real/` 才是真实百炼回答、真实耗时与脱敏证据。
+> **公网地址：<https://xuexi-zhushou.onrender.com>**（Render，已上线并用真实百炼返回验证）。真实凭证只存在于 Render Secret 与被忽略的本机 `.env`，不会进入交付包。`docs/preview-*.png` 是便于反复回归的模拟上游截图；`docs/real/` 是真实百炼回答、公网验证、真实耗时与脱敏证据。
 
 ## 目录
 
@@ -183,6 +183,7 @@ cd outputs\xuexi-zhushou
 - `docs/real/real-stopped-partial.png`、`real-after-stop-recovery.png`：真实生成中停止后保留 38 字符片段、显示停止提示与复制按钮；立即追问正常完成。
 - `docs/real/real-mobile-emulation-answer.png` 是 390×844 浏览器视口模拟的真实回答，不等同于实体手机通过公网链接测试。
 - 真实测试未在浏览器存储或前端资源中发现 `sk-` 凭证；交付压缩包会再次排除 `.env`。
+- **Render 公网部署已上线：**`https://xuexi-zhushou.onrender.com/api/health` 返回 HTTP 200 与 `configured: true`；公网真实问答返回 `meta × 1、delta × 48、done × 1`、`finish_reason: stop`、152 字符且无错误事件。详见 `docs/real/deployment-info.json`、`public-desktop-answer.png` 与 `public-browser-verification.json`。
 
 预览由真实页面渲染生成：
 
@@ -190,7 +191,9 @@ cd outputs\xuexi-zhushou
 - `docs/preview-answer.png`：桌面端 Markdown 回答（模拟上游回归）
 - `docs/preview-mobile.png`：390×844 手机首屏（模拟上游回归）
 - `docs/preview-mobile-chat.png`：手机端连续回答（模拟上游回归）
-- `docs/real/`：真实百炼回答、追问、停止恢复与边界拒答截图及 JSON 记录
+- `docs/real/`：真实百炼回答、公网页面、Render 上线记录、追问、停止恢复与边界拒答截图及 JSON
+- `docs/evidence/bailian-api-key-redacted.png`：只保留 `sk-ws-***` 的 API-KEY 管理页脱敏裁图
+- `docs/evidence/phone-test-before-formula-fix.jpg`：实体手机经 Render 公网链接的真实测试截图；它暴露了初版直接显示 LaTeX 源码的问题，随后已用本地 KaTeX 修复并重新部署
 
 ## 7. 常见问题
 
@@ -208,4 +211,4 @@ cd outputs\xuexi-zhushou
 - `codex_prompt.txt` 是本次直接交给 Codex 的四要素实现规格全文，可在报告中注明「因用户要求不使用 JoyCode，改由 Codex 按同一四要素直接实现」。
 - `docs/preview-*.png` 是模拟上游回归截图；`docs/real/` 是真实百炼回答与测试证据。报告中已分别标注，不能混用。
 - 真实桌面浏览器 8 个场景已完成；**实体手机经持久公网链接的复测**、**至少 1 位同学的原话反馈及据此修改重部署**仍须真实完成后填写，不能代造。
-- `outputs/实验报告_低代码智能体开发_EX07智能体网页发布_202602104044李欣阳.docx` 是依据学院模板制作的报告草稿：已填班级、学号、姓名、真实百炼测试与截图；黄色高亮仍需补公网链接、实体手机记录、脱敏凭证截图和同学反馈，完成后删除草稿提示并按 `3.7` 自查。
+- `outputs/实验报告_低代码智能体开发_EX07智能体网页发布_202602104044李欣阳.docx`：已填班级、学号、姓名、公网链接、真实百炼测试、Render 上线证据与脱敏凭证截图；目前只剩实体手机公网复测、同学原话反馈及据此修改重部署的记录需要真实完成后补齐，之后删除首页「定稿前」提示并提交。

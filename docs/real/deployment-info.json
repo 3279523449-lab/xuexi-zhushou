@@ -1,0 +1,48 @@
+{
+  "public_url": "https://xuexi-zhushou.onrender.com",
+  "platform": "Render",
+  "service_name": "xuexi-zhushou",
+  "service_id": "srv-dcpqcke8bjmc73fe1s30",
+  "deploy_id": "dep-dcpqcl68bjmc73fe1ta0",
+  "deploy_status": "live",
+  "plan": "free",
+  "region": "singapore",
+  "runtime": "python",
+  "branch": "main",
+  "commit": "f474913573996dbe5a1b70fd751235bb73b63114",
+  "repository": "https://github.com/3279523449-lab/xuexi-zhushou",
+  "health_check": {
+    "url": "https://xuexi-zhushou.onrender.com/api/health",
+    "http_status": 200,
+    "configured": true,
+    "model": "Qwen3.8-Flash"
+  },
+  "public_api_smoke": {
+    "http_status": 200,
+    "content_type": "text/event-stream; charset=utf-8",
+    "events": {
+      "meta": 1,
+      "delta": 48,
+      "done": 1,
+      "error": 0
+    },
+    "finish_reason": "stop",
+    "answer_chars": 152
+  },
+  "public_browser_check": {
+    "browser": "Microsoft Edge headless via Playwright",
+    "viewport": "1440x900",
+    "page_http_status": 200,
+    "click_to_done_seconds": 42.34,
+    "answer_chars": 1610,
+    "errors": [],
+    "screenshots": [
+      "docs/real/public-desktop-home.png",
+      "docs/real/public-desktop-answer.png"
+    ]
+  },
+  "notes": [
+    "All credentials are server-side Render environment secrets or ignored local .env; no token or API key is stored in this record or the GitHub repository.",
+    "Render Free spins down after inactivity and wakes on the next request; URL remains valid while the service is not deleted or suspended."
+  ]
+}
